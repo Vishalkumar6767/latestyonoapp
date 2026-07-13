@@ -1,0 +1,760 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Latest Yono App API Documentation",
+        "description": "Interactive Swagger API documentation for the Latest Yono App backend. Frontends can easily test and integrate with these API endpoints.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api/v1",
+            "description": "V1 API Server (Default)"
+        }
+    ],
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login user & issue Sanctum token",
+                "description": "Exchange credentials (email and password) for a Sanctum plain-text bearer token.",
+                "operationId": "985cd5203e2d0a820e113f2f4fdb2847",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|abcdef123456..."
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "John Doe"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "format": "email",
+                                                    "example": "admin@example.com"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid credentials / validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/me": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get profile details",
+                "description": "Get profile information of the currently authenticated user.",
+                "operationId": "e339e0e74860c0647fd1d41bbbbc13b2",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "John Doe"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "format": "email",
+                                                    "example": "admin@example.com"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Revoke token (logout)",
+                "description": "Deletes the personal access token used to authenticate the current request.",
+                "operationId": "a05022a34eef599e04fb0a5254375b84",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logged out."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/content/page/{route_key}": {
+            "get": {
+                "tags": [
+                    "Content Pages"
+                ],
+                "summary": "Get content page",
+                "description": "Returns content and metadata for a specific content page determined by route_key.",
+                "operationId": "8708614c03ad7a409316430939f65a15",
+                "parameters": [
+                    {
+                        "name": "route_key",
+                        "in": "path",
+                        "description": "Unique identifier for the content page (e.g. privacy_policy, about_us)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[a-z0-9_]+"
+                        }
+                    },
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Desired language locale code",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "en-IN"
+                        }
+                    },
+                    {
+                        "name": "X-Geo-State",
+                        "in": "header",
+                        "description": "Client's current geo state code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "X-App-Version",
+                        "in": "header",
+                        "description": "Client app version identifier",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "1.0.0"
+                        }
+                    },
+                    {
+                        "name": "X-Platform",
+                        "in": "header",
+                        "description": "Client platform source",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "web",
+                            "enum": [
+                                "web",
+                                "android",
+                                "ios"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "example": {
+                                                "title": "Privacy Policy",
+                                                "content": "This is our privacy policy content..."
+                                            },
+                                            "additionalProperties": true
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Page not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "App under maintenance",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "App is under maintenance."
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "maintenance_mode": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/navigation/sidebar": {
+            "get": {
+                "tags": [
+                    "Navigation"
+                ],
+                "summary": "Get sidebar navigation menu",
+                "description": "Returns the sidebar navigation items tailored by user authentication, locale, platform, and geo state context.",
+                "operationId": "8bcd97100fc185d0b137f75004e23361",
+                "parameters": [
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Desired language locale code",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "en-IN"
+                        }
+                    },
+                    {
+                        "name": "X-Geo-State",
+                        "in": "header",
+                        "description": "Client's current geo state code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "X-App-Version",
+                        "in": "header",
+                        "description": "Client app version identifier",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "1.0.0"
+                        }
+                    },
+                    {
+                        "name": "X-Platform",
+                        "in": "header",
+                        "description": "Client platform source",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "web",
+                            "enum": [
+                                "web",
+                                "android",
+                                "ios"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "title": {
+                                                        "type": "string",
+                                                        "example": "Home"
+                                                    },
+                                                    "url": {
+                                                        "type": "string",
+                                                        "example": "/"
+                                                    },
+                                                    "icon": {
+                                                        "type": "string",
+                                                        "example": "home",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/apps": {
+            "get": {
+                "tags": [
+                    "Apps"
+                ],
+                "summary": "List all active and hot apps",
+                "description": "Returns active app listings segregated into all_apps and hot_apps.",
+                "operationId": "c50529630811bee59b639625bc25013b",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "all_apps": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/AppResource"
+                                                    }
+                                                },
+                                                "hot_apps": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/AppResource"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "all_count": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "hot_count": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/apps/{slug}": {
+            "get": {
+                "tags": [
+                    "Apps"
+                ],
+                "summary": "Get single app details",
+                "description": "Detailed single-app payload by its slug.",
+                "operationId": "aafcb2af8dbceb68247cc669b54931ee",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "description": "The slug of the app listing",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AppResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Application not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/settings": {
+            "get": {
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Get global site settings",
+                "description": "Returns global configuration (Telegram links, notifications, etc.) as a flat key-value map.",
+                "operationId": "502dca70d852471dcd5a0267bbaff409",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "example": {
+                                                "telegram_channel": "https://t.me/example",
+                                                "support_email": "support@example.com",
+                                                "notification_banner": "Welcome to Latest Yono App!"
+                                            },
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ErrorResponse": {
+                "title": "Standard Error Envelope",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Requested resource not found."
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationErrorResponse": {
+                "title": "Form Validation Error Response",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "The given data was invalid."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "example": {
+                            "email": [
+                                "The email field is required."
+                            ],
+                            "password": [
+                                "The password must be at least 8 characters."
+                            ]
+                        },
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "LoginRequest": {
+                "title": "Login Request",
+                "description": "User credentials for authentication",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "Validation contract for the token login endpoint.",
+                        "type": "string",
+                        "format": "email",
+                        "example": "admin@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "example": "iphone_15",
+                        "nullable": true,
+                        "maxLength": 255
+                    }
+                },
+                "type": "object"
+            },
+            "AppResource": {
+                "title": "App Resource",
+                "description": "Detailed application listing payload",
+                "properties": {
+                    "id": {
+                        "description": "Public-facing transformer for an app listing. Exposes a stable, documented\ncontract for the V1 API and hides internal columns / nullable noise.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Yono App"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "yono-app"
+                    },
+                    "logo_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://example.com/logo.png",
+                        "nullable": true
+                    },
+                    "signup_bonus": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 100
+                    },
+                    "min_withdrawal": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 500
+                    },
+                    "rating": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 4.5
+                    },
+                    "download_count": {
+                        "type": "integer",
+                        "example": 1250
+                    },
+                    "download_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://example.com/download",
+                        "nullable": true
+                    },
+                    "review_text": {
+                        "type": "string",
+                        "example": "Excellent app with fast withdrawals.",
+                        "nullable": true
+                    },
+                    "is_hot": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-07-07T23:00:00+05:30"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-07-07T23:00:00+05:30"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Enter your Sanctum token to authorize requests.",
+                "name": "Authorization",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Endpoints for authentication, user profiles, and session management using Sanctum tokens."
+        },
+        {
+            "name": "Apps",
+            "description": "Public app directory, listings, downloads, and app-specific meta."
+        },
+        {
+            "name": "Settings",
+            "description": "Global configuration and site-wide maps."
+        },
+        {
+            "name": "Navigation",
+            "description": "Dynamic layout blocks, sidebars, and menus."
+        },
+        {
+            "name": "Content Pages",
+            "description": "Content management pages (privacy, terms, etc.) with geo-restrictions and localization."
+        }
+    ]
+}

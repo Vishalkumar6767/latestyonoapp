@@ -3,7 +3,13 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\AppRepositoryInterface;
+use App\Repositories\Contracts\ContentPageRepositoryInterface;
+use App\Repositories\Contracts\NavigationRepositoryInterface;
+use App\Repositories\Contracts\TelegramChannelRepositoryInterface;
 use App\Repositories\Eloquent\AppRepository;
+use App\Repositories\Eloquent\ContentPageRepository;
+use App\Repositories\Eloquent\NavigationRepository;
+use App\Repositories\Eloquent\TelegramChannelRepository;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,7 +29,10 @@ class RepositoryServiceProvider extends ServiceProvider implements DeferrablePro
      * @var array<class-string, class-string>
      */
     public array $bindings = [
-        AppRepositoryInterface::class => AppRepository::class,
+        AppRepositoryInterface::class           => AppRepository::class,
+        NavigationRepositoryInterface::class    => NavigationRepository::class,
+        ContentPageRepositoryInterface::class   => ContentPageRepository::class,
+        TelegramChannelRepositoryInterface::class => TelegramChannelRepository::class,
     ];
 
     /**
@@ -35,6 +44,9 @@ class RepositoryServiceProvider extends ServiceProvider implements DeferrablePro
     {
         return [
             AppRepositoryInterface::class,
+            NavigationRepositoryInterface::class,
+            ContentPageRepositoryInterface::class,
+            TelegramChannelRepositoryInterface::class,
         ];
     }
 }

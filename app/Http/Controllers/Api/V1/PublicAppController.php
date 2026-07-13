@@ -7,6 +7,7 @@ use App\Http\Resources\V1\AppResource;
 use App\Models\SiteSetting;
 use App\Services\AppService;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 /**
  * Public, unauthenticated V1 API surface consumed by the mobile/web frontend.
@@ -21,11 +22,47 @@ class PublicAppController extends Controller
     {
     }
 
-    /**
-     * GET /api/v1/apps
-     *
-     * Returns active listings segregated into `all_apps` and `hot_apps` nodes.
-     */
+    #[OA\Get(
+        path: "/apps",
+        summary: "List all active and hot apps",
+        description: "Returns active app listings segregated into all_apps and hot_apps.",
+        tags: ["Apps"],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(
+                            property: "data",
+                            properties: [
+                                new OA\Property(
+                                    property: "all_apps",
+                                    type: "array",
+                                    items: new OA\Items(ref: "#/components/schemas/AppResource")
+                                ),
+                                new OA\Property(
+                                    property: "hot_apps",
+                                    type: "array",
+                                    items: new OA\Items(ref: "#/components/schemas/AppResource")
+                                )
+                            ],
+                            type: "object"
+                        ),
+                        new OA\Property(
+                            property: "meta",
+                            properties: [
+                                new OA\Property(property: "all_count", type: "integer", example: 10),
+                                new OA\Property(property: "hot_count", type: "integer", example: 3)
+                            ],
+                            type: "object"
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
     public function index(): JsonResponse
     {
         $all = $this->appService->listActive();
@@ -44,11 +81,38 @@ class PublicAppController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/v1/apps/{slug}
-     *
-     * Detailed single-app payload, or a safe 404 envelope when missing.
-     */
+    #[OA\Get(
+        path: "/apps/{slug}",
+        summary: "Get single app details",
+        description: "Detailed single-app payload by its slug.",
+        tags: ["Apps"],
+        parameters: [
+            new OA\Parameter(
+                name: "slug",
+                in: "path",
+                description: "The slug of the app listing",
+                required: true,
+                schema: new OA\Schema(type: "string")
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(property: "data", ref: "#/components/schemas/AppResource")
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: "Application not found",
+                content: new OA\JsonContent(ref: "#/components/schemas/ErrorResponse")
+            )
+        ]
+    )]
     public function show(string $slug): JsonResponse
     {
         $app = $this->appService->findBySlug($slug);
@@ -66,12 +130,33 @@ class PublicAppController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/v1/settings
-     *
-     * Global site configuration (Telegram links, notifications, etc.) as a
-     * flat key/value map.
-     */
+    #[OA\Get(
+        path: "/settings",
+        summary: "Get global site settings",
+        description: "Returns global configuration (Telegram links, notifications, etc.) as a flat key-value map.",
+        tags: ["Settings"],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(
+                            property: "data",
+                            type: "object",
+                            additionalProperties: new OA\AdditionalProperties(type: "string"),
+                            example: [
+                                "telegram_channel" => "https://t.me/example",
+                                "support_email" => "support@example.com",
+                                "notification_banner" => "Welcome to Latest Yono App!"
+                            ]
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
     public function getSettings(): JsonResponse
     {
         return response()->json([
@@ -80,3 +165,4 @@ class PublicAppController extends Controller
         ]);
     }
 }
+

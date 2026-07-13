@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ContentPageController;
+use App\Http\Controllers\Api\V1\NavigationController;
 use App\Http\Controllers\Api\V1\PublicAppController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +28,15 @@ Route::prefix('v1')
         Route::get('apps', [PublicAppController::class, 'index'])->name('apps.index');
         Route::get('apps/{slug}', [PublicAppController::class, 'show'])->name('apps.show');
         Route::get('settings', [PublicAppController::class, 'getSettings'])->name('settings');
+
+        Route::middleware(['optional.sanctum', 'resolve.locale', 'resolve.geo'])->group(function () {
+            Route::get('navigation/sidebar', [NavigationController::class, 'sidebar'])
+                ->name('navigation.sidebar');
+
+            Route::get('content/page/{route_key}', [ContentPageController::class, 'show'])
+                ->name('content.page.show')
+                ->where('route_key', '[a-z0-9_]+');
+        });
 
         // --- Authentication (token-based, Sanctum) ---
         Route::prefix('auth')->name('auth.')->group(function () {

@@ -15,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Send unauthenticated visitors of guarded admin pages to the login screen.
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+
+        $middleware->alias([
+            'optional.sanctum' => \App\Http\Middleware\OptionalSanctum::class,
+            'resolve.locale'   => \App\Http\Middleware\ResolveLocale::class,
+            'resolve.geo'      => \App\Http\Middleware\ResolveGeo::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

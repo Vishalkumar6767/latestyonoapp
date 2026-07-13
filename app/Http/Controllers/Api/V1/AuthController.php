@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use OpenApi\Attributes as OA;
 
 /**
  * Token-based authentication for the API/SPA admin area (Laravel Sanctum
@@ -21,9 +22,42 @@ use Illuminate\Support\Facades\Hash;
  */
 class AuthController extends Controller
 {
-    /**
-     * Authenticate by credentials and issue a personal access token.
-     */
+    #[OA\Post(
+        path: "/auth/login",
+        summary: "Login user & issue Sanctum token",
+        description: "Exchange credentials (email and password) for a Sanctum plain-text bearer token.",
+        tags: ["Authentication"],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: "#/components/schemas/LoginRequest")
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(property: "token", type: "string", example: "1|abcdef123456..."),
+                        new OA\Property(
+                            property: "user",
+                            properties: [
+                                new OA\Property(property: "id", type: "integer", example: 1),
+                                new OA\Property(property: "name", type: "string", example: "John Doe"),
+                                new OA\Property(property: "email", type: "string", format: "email", example: "admin@example.com")
+                            ],
+                            type: "object"
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: "Invalid credentials / validation error",
+                content: new OA\JsonContent(ref: "#/components/schemas/ValidationErrorResponse")
+            )
+        ]
+    )]
     public function login(LoginRequest $request): JsonResponse
     {
         $credentials = $request->validated();
@@ -54,9 +88,40 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Return the currently authenticated user.
-     */
+    #[OA\Get(
+        path: "/auth/me",
+        summary: "Get profile details",
+        description: "Get profile information of the currently authenticated user.",
+        tags: ["Authentication"],
+        security: [
+            ["sanctum" => []]
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(
+                            property: "user",
+                            properties: [
+                                new OA\Property(property: "id", type: "integer", example: 1),
+                                new OA\Property(property: "name", type: "string", example: "John Doe"),
+                                new OA\Property(property: "email", type: "string", format: "email", example: "admin@example.com")
+                            ],
+                            type: "object"
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Unauthenticated",
+                content: new OA\JsonContent(ref: "#/components/schemas/ErrorResponse")
+            )
+        ]
+    )]
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -71,9 +136,32 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Revoke the token used to make this request (single-device logout).
-     */
+    #[OA\Post(
+        path: "/auth/logout",
+        summary: "Revoke token (logout)",
+        description: "Deletes the personal access token used to authenticate the current request.",
+        tags: ["Authentication"],
+        security: [
+            ["sanctum" => []]
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Success",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "success", type: "boolean", example: true),
+                        new OA\Property(property: "message", type: "string", example: "Logged out.")
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Unauthenticated",
+                content: new OA\JsonContent(ref: "#/components/schemas/ErrorResponse")
+            )
+        ]
+    )]
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
@@ -84,3 +172,4 @@ class AuthController extends Controller
         ]);
     }
 }
+
